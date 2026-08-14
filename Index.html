@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Deals & Offers</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f2f5; display: flex; justify-content: center; padding: 10px; }
+        .app-container { width: 100%; max-width: 420px; background: white; border-radius: 16px; padding: 16px; min-height: 90vh; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .header h2 { font-size: 20px; color: #1a1a1a; }
+        .deal-card { display: flex; align-items: center; border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .deal-img { width: 70px; height: 70px; object-fit: contain; margin-right: 12px; border-radius: 8px; background: #f9f9f9; }
+        .deal-info { flex: 1; }
+        .platform { font-size: 10px; font-weight: bold; color: #888; text-transform: uppercase; }
+        .title { font-size: 13px; font-weight: bold; margin: 3px 0; color: #222; }
+        .price { font-size: 15px; font-weight: bold; color: #2e7d32; }
+        .old-price { font-size: 11px; color: #999; text-decoration: line-through; margin-left: 6px; }
+        .buy-btn { background: #6200ee; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 12px; font-weight: bold; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h2>🔥 Today's Best Deals</h2>
+    </div>
+    <div id="deals-list">অফার লোড হচ্ছে...</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // ⚠️ আপনার Firebase Config এখানে বসান
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const q = query(collection(db, "deals"), orderBy("createdAt", "desc"));
+  
+  onSnapshot(q, (snapshot) => {
+    const dealsList = document.getElementById('deals-list');
+    dealsList.innerHTML = '';
+
+    if(snapshot.empty) {
+      dealsList.innerHTML = '<p style="text-align:center; color:#777;">এখনো কোনো অফার পোস্ট করা হয়নি!</p>';
+      return;
+    }
+
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      const dealHTML = `
+        <div class="deal-card">
+            <img src="${data.imageUrl || 'https://via.placeholder.com/70'}" class="deal-img">
+            <div class="deal-info">
+                <div class="platform">${data.platform}</div>
+                <div class="title">${data.title}</div>
+                <div>
+                    <span class="price">${data.price}</span>
+                    <span class="old-price">${data.oldPrice || ''}</span>
+                </div>
+            </div>
+            <a href="${data.affiliateUrl}" target="_blank" class="buy-btn">Buy Now</a>
+        </div>
+      `;
+      dealsList.innerHTML += dealHTML;
+    });
+  });
+</script>
+</body>
+</html>
