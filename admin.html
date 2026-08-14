@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal Admin Panel</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; display: flex; justify-content: center; }
+        .form-card { width: 100%; max-width: 400px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; margin-bottom: 15px; color: #333; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background: #28a745; color: white; font-weight: bold; cursor: pointer; border: none; margin-top: 15px; }
+        button:hover { background: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+    <h2>Post New Deal 🚀</h2>
+    <input type="text" id="title" placeholder="Product Title">
+    <select id="platform">
+        <option value="Flipkart">Flipkart</option>
+        <option value="Amazon">Amazon</option>
+        <option value="Meesho">Meesho</option>
+        <option value="Myntra">Myntra</option>
+    </select>
+    <input type="text" id="price" placeholder="Offer Price (e.g., ₹499)">
+    <input type="text" id="oldPrice" placeholder="Original Price (e.g., ₹1299)">
+    <input type="text" id="imageUrl" placeholder="Product Image URL">
+    <input type="text" id="affiliateUrl" placeholder="Your Affiliate Link">
+    <button onclick="addDeal()">Publish Deal</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // ⚠️ Replace with your Firebase Config
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.addDeal = async function() {
+    const title = document.getElementById('title').value;
+    const platform = document.getElementById('platform').value;
+    const price = document.getElementById('price').value;
+    const oldPrice = document.getElementById('oldPrice').value;
+    const imageUrl = document.getElementById('imageUrl').value;
+    const affiliateUrl = document.getElementById('affiliateUrl').value;
+
+    if(!title || !affiliateUrl) {
+      alert("Please fill in Product Title and Affiliate Link!");
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "deals"), {
+        title, platform, price, oldPrice, imageUrl, affiliateUrl,
+        createdAt: serverTimestamp()
+      });
+      alert("Deal Published Successfully!");
+      document.getElementById('title').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('oldPrice').value = '';
+      document.getElementById('imageUrl').value = '';
+      document.getElementById('affiliateUrl').value = '';
+    } catch (e) {
+      alert("Error: " + e.message);
+    }
+  }
+</script>
+</body>
+</html>
